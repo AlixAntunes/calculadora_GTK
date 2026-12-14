@@ -16,7 +16,7 @@ GtkWidget *box;
 
 #define g_expression_size 64
 char g_expression[g_expression_size] = {0};
-int g_pos = 0;
+size_t g_pos = 0;
 
 static void calculate (GtkButton *button, gpointer data){
 		const gchar *input = gtk_button_get_label(button);
@@ -28,27 +28,37 @@ static void calculate (GtkButton *button, gpointer data){
 			gtk_entry_set_text(GTK_ENTRY(box), g_expression);
 			
 		}else if (tecla == '<'){
+			g_pos--;
 			memset(&g_expression[g_pos], 0, 1);
-			g_pos--;		
+					
 			gtk_entry_set_text(GTK_ENTRY(box), g_expression);
 			
 		}else if (tecla == 'C'){
+			// zera o conteudo das posicoes utilizadas
 			memset(g_expression, 0, sizeof(g_expression));
 			g_pos = 0;	
-			gtk_entry_set_text(GTK_ENTRY(box), g_expression);
+
+			// mostra g_expression (vazio -> limpa a tela)
+		    gtk_entry_set_text(GTK_ENTRY(box), g_expression);
 			
 		}else{
-			const char *expression = g_expression;
+			const char *expression = g_expression;  // expressao final
 			double resp = te_interp(expression, 0);
-			
-			gchar *g_resp = g_strdup_printf("%g", resp);	
+			gchar *g_resp = g_strdup_printf("%.4g", resp);
+
+			// mostra o resultado na tela
 			gtk_entry_set_text(GTK_ENTRY(box), g_resp);
+
+			// 0 o vetor e coloca o resultado na primeira posição
+			memset(g_expression, 0, sizeof(g_expression));
+			strcpy(&g_expression[0], g_resp);
+			g_pos = strlen(g_resp);
+
 			g_free(g_resp);
-			
 		}
 	}
 	
-static void ativar(GtkApplication *app, gpointer user_data){
+static void Interface(GtkApplication *app, gpointer user_data){
 	calc widget;
 	
 	widget.window = gtk_application_window_new(app);
@@ -140,7 +150,7 @@ int main(int argc, char **argv){
 	GtkApplication *app;
 	app = gtk_application_new("io.github.alix.calculadora", G_APPLICATION_DEFAULT_FLAGS);
 
-	g_signal_connect(app, "activate", G_CALLBACK(ativar), NULL);
+	g_signal_connect(app, "activate", G_CALLBACK(Interface), NULL);
 	status = g_application_run(G_APPLICATION(app), argc, argv);
 	g_object_unref(app);
 	
